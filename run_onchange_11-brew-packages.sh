@@ -33,7 +33,7 @@ packages=(
   shellcheck
   shfmt
   stylua
-  terraform
+  hashicorp/tap/terraform
   tmux
   tree
   tree-sitter-cli
