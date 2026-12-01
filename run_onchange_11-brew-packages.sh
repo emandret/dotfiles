@@ -49,6 +49,12 @@ casks=(
   font-dejavu-sans-mono-nerd-font
   iterm2
   monitorcontrol
+  notion
+  linear
+  docker
+  gcloud-cli
+  datagrip
+  mactex-no-gui
 )
 
 if ! command -v brew >/dev/null 2>&1; then
