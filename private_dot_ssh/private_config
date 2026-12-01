@@ -1,11 +1,19 @@
 Host *
   AddKeysToAgent yes
-  IdentityFile ~/.ssh/id_ed25519
 
 Host github.com
   User git
   Hostname github.com
-  #ProxyCommand nc -X connect -x localhost:3129 %h %p
+#ProxyCommand nc -X connect -x localhost:3129 %h %p
   PreferredAuthentications publickey
   AddKeysToAgent yes
   IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes
+
+Host github-perso
+  User git
+  Hostname github.com
+  PreferredAuthentications publickey
+  AddKeysToAgent yes
+  IdentityFile ~/.ssh/perso_ed25519
+  IdentitiesOnly yes
