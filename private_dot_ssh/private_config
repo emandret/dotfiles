@@ -1,19 +1,27 @@
+# Specific hosts first: for most options, ssh uses the first value it finds
+
+Host github-work
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/work_ed25519
+  IdentitiesOnly yes
+  #ProxyCommand nc -X connect -x localhost:3129 %h %p
+
+Host github-home
+  HostName github.com
+  User git
+  IdentityFile ~/.ssh/home_ed25519
+  IdentitiesOnly yes
+
+# Default key for every host except the GitHub ones
+# IdentityFile lines add up, so excluding these hosts is the only way
+# to keep this key from being offered to GitHub
+Host * !github-work !github-home
+IdentityFile ~/.ssh/id_ed25519
+
+# Settings for every host
 Host *
   AddKeysToAgent yes
-
-Host github.com
-  User git
-  Hostname github.com
-  #ProxyCommand nc -X connect -x localhost:3129 %h %p
+  IgnoreUnknown UseKeychain
+  UseKeychain yes
   PreferredAuthentications publickey
-  AddKeysToAgent yes
-  IdentityFile ~/.ssh/id_ed25519
-  IdentitiesOnly yes
-
-Host github-perso
-  User git
-  Hostname github.com
-  PreferredAuthentications publickey
-  AddKeysToAgent yes
-  IdentityFile ~/.ssh/perso_ed25519
-  IdentitiesOnly yes
