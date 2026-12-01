@@ -15,9 +15,9 @@ Host github-home
 
 # Default key for every host except the GitHub ones
 # IdentityFile lines add up, so excluding these hosts is the only way
-# to keep this key from being offered to GitHub
+# to keep this key from being offered to GitHub.
 Host * !github-work !github-home
-IdentityFile ~/.ssh/id_ed25519
+  IdentityFile ~/.ssh/id_ed25519
 
 # Settings for every host
 Host *
