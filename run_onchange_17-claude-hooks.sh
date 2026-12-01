@@ -37,13 +37,13 @@ hooks="$(
   '
 )"
 
-[[ -f "$settings" ]] || printf '{}\n' >"$settings"
+[[ -f "${settings}" ]] || printf '{}\n' >"${settings}"
 
 tmp="$(mktemp "${settings}.XXXXXX")"
-trap 'rm -f "$tmp"' EXIT
+trap 'rm -f "${tmp}"' EXIT
 
-jq --argjson hooks "$hooks" '.hooks = $hooks' "$settings" >"$tmp"
-mv "$tmp" "$settings"
+jq --argjson hooks "${hooks}" '.hooks = $hooks' "${settings}" >"${tmp}"
+mv "${tmp}" "${settings}"
 trap - EXIT
 
-echo "Registered $(jq '[.hooks[][].hooks[]] | length' "$settings") hooks"
+echo "Registered $(jq '[.hooks[][].hooks[]] | length' "${settings}") hooks"
