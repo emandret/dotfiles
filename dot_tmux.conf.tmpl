@@ -94,8 +94,12 @@ bind -Tcopy-mode-vi y send-keys -X copy-pipe-and-cancel '{{ $clip }}'
 # Use the mouse to drag and select text
 bind -Tcopy-mode-vi MouseDragEnd1Pane send -X copy-pipe-and-cancel '{{ $clip }}'
 
-# Double-click to select a word and right-click to copy
-bind -n DoubleClick1Pane select-pane \; copy-mode -M \; send-keys -X select-word
+# Double-click to select, copy and deselect a word (passed through to apps
+# that grab the mouse, e.g. vim with mouse=a)
+bind -n DoubleClick1Pane select-pane -t = \; if -F '#{||:#{pane_in_mode},#{mouse_any_flag}}' { send -M } { copy-mode -H ; send -X select-word ; run -d0.2 ; send -X copy-pipe-and-cancel '{{ $clip }}' }
+bind -Tcopy-mode-vi DoubleClick1Pane select-pane \; send -X select-word \; run -d0.2 \; send -X copy-pipe-and-cancel '{{ $clip }}'
+
+# Right-click to copy the current selection
 bind -Tcopy-mode-vi MouseUp3Pane send -X copy-pipe-and-cancel '{{ $clip }}'
 
 # Theme
