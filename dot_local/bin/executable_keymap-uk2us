@@ -24,5 +24,5 @@ for i in "${!src_keymaps[@]}"; do
   mappings+=("{\"HIDKeyboardModifierMappingSrc\":${src},\"HIDKeyboardModifierMappingDst\":${dst}}")
 done
 
-joined="$(IFS=, printf '%s' "${mappings[*]}")"
+joined="$(IFS=,; printf '%s' "${mappings[*]}")"
 hidutil property --set "{\"UserKeyMapping\":[${joined}]}" >/dev/null
