@@ -32,4 +32,4 @@ kge () {
   kubectl get events "${args[@]}"
 }
 
-alias pns='kubectl config view --minify -o jsonpath="{..namespace}"'
+alias pns='kubectl config view --minify -o jsonpath="{..namespace}" | grep . || echo default'
