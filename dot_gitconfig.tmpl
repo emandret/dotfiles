@@ -7,7 +7,7 @@
   email = {{ $email }}
 [github]
   user = emandret
-[url "ssh://git@github.com:emandret"]
+[url "git@github-personal:emandret"]
   insteadOf = https://github.com/emandret
 [init]
   defaultBranch = main
@@ -28,9 +28,6 @@
 [alias]
   tree = log --graph --oneline --all
   dt = difftool -d
-[credential "https://git-codecommit.eu-west-1.amazonaws.com"]
-  helper = !aws codecommit credential-helper $@
-  UseHttpPath = true
 {{- if eq .chezmoi.os "darwin" }}
 [credential]
   helper = osxkeychain
@@ -38,3 +35,6 @@
 [credential]
   helper = cache --timeout=3600
 {{- end }}
+[credential "https://github.com"]
+  helper =                          # resets the helper list inherited from above
+  helper = !gh auth git-credential  # "!" runs the rest as a shell command, gh prints the token on stdout
