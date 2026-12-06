@@ -7,7 +7,7 @@
   email = {{ $email }}
 [github]
   user = emandret
-[url "git@github-personal:emandret"]
+[url "git@github.com:emandret"]
   insteadOf = https://github.com/emandret
 [init]
   defaultBranch = main
@@ -37,4 +37,4 @@
 {{- end }}
 [credential "https://github.com"]
   helper =                          # resets the helper list inherited from above
-  helper = !gh auth git-credential  # "!" runs the rest as a shell command, gh prints the token on stdout
+  helper = !gh auth git-credential  # runs as a shell command and prints a token on stdout
