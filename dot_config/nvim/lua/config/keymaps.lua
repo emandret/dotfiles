@@ -81,8 +81,9 @@ map("n", "grt", "<Cmd>lua vim.lsp.buf.type_definition()<CR>", opts)
 -- Show hover information (e.g. type info or documentation)
 map("n", "K", "<Cmd>lua vim.lsp.buf.hover()<CR>", opts)
 
--- gq{motion} formats through the LSP server via 'formatexpr' (built-in), so it
--- is not remapped here. Use <Leader>cf to format the whole buffer.
+-- gq{motion} is not remapped here. It formats the lines through the LSP server
+-- via 'formatexpr' when the server supports range formatting, otherwise it
+-- wraps text. Use <Leader>cf to format the whole buffer.
 
 -- Show function signature help while in insert mode
 map("i", "<C-s>", "<Cmd>lua vim.lsp.buf.signature_help()<CR>", opts)

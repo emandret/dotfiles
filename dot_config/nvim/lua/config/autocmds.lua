@@ -100,7 +100,7 @@ autocmd("FileType", {
 })
 
 autocmd("FileType", {
-  pattern = "yaml",
+  pattern = { "yaml", "yaml.*" },
   callback = function()
     vim.bo.equalprg = "yamlfmt -"
   end,
