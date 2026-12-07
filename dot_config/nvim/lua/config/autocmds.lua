@@ -2,7 +2,12 @@
 -- AUTOCMDS
 -- -----------------------------------------------------------------------------
 
-local autocmd = vim.api.nvim_create_autocmd
+local group = vim.api.nvim_create_augroup("UserConfig", { clear = true })
+
+local function autocmd(event, opts)
+  opts.group = group
+  vim.api.nvim_create_autocmd(event, opts)
+end
 
 -- Redraw on focus
 autocmd("FocusGained", {
@@ -23,7 +28,6 @@ autocmd("BufReadPost", {
 
 -- Trim trailing whitespaces on save
 autocmd("BufWritePre", {
-  pattern = "*",
   callback = function()
     -- Keep diff context lines intact
     if vim.bo.filetype == "diff" then
@@ -37,7 +41,6 @@ autocmd("BufWritePre", {
 
 -- Highlight yanked text
 autocmd("TextYankPost", {
-  pattern = "*",
   callback = function()
     vim.hl.on_yank({ timeout = 150 })
   end,
@@ -54,11 +57,37 @@ autocmd("FileType", {
   end,
 })
 
+-- Open the fuzzy finder instead of netrw when editing a directory
+autocmd("BufEnter", {
+  callback = function()
+    -- Early return if current buffer is already hijacked
+    if vim.b[0].is_hijacked then
+      return
+    end
+
+    -- Early return if netrw or not a directory
+    local path = vim.fn.expand("%:p")
+    if vim.bo[0].filetype == "netrw" or vim.fn.isdirectory(path) == 0 then
+      return
+    end
+
+    vim.b[0].is_hijacked = true -- Mark current buffer as hijacked
+    vim.bo[0].bufhidden = "wipe" -- Wipe buffer on hide
+    vim.cmd.lcd(path) -- Change window-local cwd
+
+    -- Run on next event loop tick
+    vim.schedule(function()
+      require("telescope.builtin").find_files()
+    end)
+  end,
+})
+
 -- -----------------------------------------------------------------------------
 -- LSP CLIENT CONFIG
 -- -----------------------------------------------------------------------------
 
-vim.api.nvim_create_autocmd("LspAttach", {
+-- Show inlay hints when the server provides them
+autocmd("LspAttach", {
   callback = function(args)
     local client = vim.lsp.get_client_by_id(args.data.client_id)
     if client and client.server_capabilities.inlayHintProvider then
@@ -71,37 +100,21 @@ vim.api.nvim_create_autocmd("LspAttach", {
 -- FORMATTERS
 -- -----------------------------------------------------------------------------
 
-autocmd("FileType", {
-  pattern = "markdown",
-  callback = function()
-    vim.bo.equalprg = "prettier --parser markdown"
-  end,
-})
+-- Programs used by the = operator
+local equalprg = {
+  markdown = "prettier --parser markdown",
+  cpp = "clang-format",
+  python = "black --quiet -",
+  terraform = "terraform fmt -",
+  yaml = "yamlfmt -",
+  ["yaml.*"] = "yamlfmt -",
+}
 
-autocmd("FileType", {
-  pattern = "cpp",
-  callback = function()
-    vim.bo.equalprg = "clang-format"
-  end,
-})
-
-autocmd("FileType", {
-  pattern = "python",
-  callback = function()
-    vim.bo.equalprg = "black --quiet -"
-  end,
-})
-
-autocmd("FileType", {
-  pattern = "terraform",
-  callback = function()
-    vim.bo.equalprg = "terraform fmt -"
-  end,
-})
-
-autocmd("FileType", {
-  pattern = { "yaml", "yaml.*" },
-  callback = function()
-    vim.bo.equalprg = "yamlfmt -"
-  end,
-})
+for filetype, program in pairs(equalprg) do
+  autocmd("FileType", {
+    pattern = filetype,
+    callback = function()
+      vim.bo.equalprg = program
+    end,
+  })
+end

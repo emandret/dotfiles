@@ -18,52 +18,16 @@ vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
   spec = {
-    -- Core
-    { import = "plugins.core.lazydev" },
-    { import = "plugins.core.mason-nvim" },
-    { import = "plugins.core.persistence" },
-    { import = "plugins.core.plenary" },
-
-    -- Treesitter parser support
-    { import = "plugins.treesitter.nvim-treesitter" },
-    { import = "plugins.treesitter.nvim-treesitter-context" },
-    { import = "plugins.treesitter.nvim-treesitter-textobjects" },
-
-    -- User interface
-    { import = "plugins.ui.bufferline" },
-    { import = "plugins.ui.flash" },
-    { import = "plugins.ui.git-signs" },
-    { import = "plugins.ui.lualine" },
-    { import = "plugins.ui.nvim-tree" },
-    { import = "plugins.ui.toggleterm-nvim" },
-    { import = "plugins.ui.which-key" },
-
-    -- Editor
-    { import = "plugins.editor.mini-nvim" },
-    { import = "plugins.editor.nvim-surround" },
-    { import = "plugins.editor.rainbow-delimiters" },
-    { import = "plugins.editor.ts-comments" },
-    { import = "plugins.editor.vim-matchup" },
-
-    -- Search and fuzzy finder
-    { import = "plugins.search.grug-far" },
-    { import = "plugins.search.telescope" },
-
-    -- LSP server and client config
-    { import = "plugins.lsp.nvim-lspconfig" },
-
-    -- Autocompletion
-    { import = "plugins.completion.luasnip" },
-    { import = "plugins.completion.nvim-cmp" },
-
-    -- Linting
-    { import = "plugins.linting.nvim-lint" },
-
-    -- Formatting
-    { import = "plugins.formatting.conform" },
-
-    -- Diagnostics
-    { import = "plugins.diagnostics.trouble" },
+    { import = "plugins.core" }, -- Core
+    { import = "plugins.treesitter" }, -- Treesitter parser support
+    { import = "plugins.ui" }, -- User interface
+    { import = "plugins.editor" }, -- Editor
+    { import = "plugins.search" }, -- Search and fuzzy finder
+    { import = "plugins.lsp" }, -- LSP server and client config
+    { import = "plugins.completion" }, -- Autocompletion
+    { import = "plugins.linting" }, -- Linting
+    { import = "plugins.formatting" }, -- Formatting
+    { import = "plugins.diagnostics" }, -- Diagnostics
   },
 
   checker = { -- Automatically check for plugin updates
@@ -85,32 +49,4 @@ require("lazy").setup({
       },
     },
   },
-})
-
-local hijack_netrw = vim.api.nvim_create_augroup("HijackNetrw", { clear = true })
-
-vim.api.nvim_create_autocmd("BufEnter", {
-  pattern = "*",
-  group = hijack_netrw,
-  callback = function()
-    -- Early return if current buffer is already hijacked
-    if vim.b[0].is_hijacked then
-      return
-    end
-
-    -- Early return if netrw or not a directory
-    local path = vim.fn.expand("%:p")
-    if vim.bo[0].filetype == "netrw" or vim.fn.isdirectory(path) == 0 then
-      return
-    end
-
-    vim.b[0].is_hijacked = true -- Mark current buffer as hijacked
-    vim.bo[0].bufhidden = "wipe" -- Wipe buffer on hide
-    vim.cmd.lcd(path) -- Change window-local cwd
-
-    -- Run on next event loop tick
-    vim.schedule(function()
-      require("telescope.builtin").find_files()
-    end)
-  end,
 })
