@@ -81,23 +81,23 @@ map("n", "grt", "<Cmd>lua vim.lsp.buf.type_definition()<CR>", opts)
 -- Show hover information (e.g. type info or documentation)
 map("n", "K", "<Cmd>lua vim.lsp.buf.hover()<CR>", opts)
 
--- Format the current buffer using the LSP server
-map("n", "gq", "<Cmd>lua vim.lsp.buf.format({ async = true })<CR>", opts)
+-- gq{motion} formats through the LSP server via 'formatexpr' (built-in), so it
+-- is not remapped here. Use <Leader>cf to format the whole buffer.
 
 -- Show function signature help while in insert mode
 map("i", "<C-s>", "<Cmd>lua vim.lsp.buf.signature_help()<CR>", opts)
 
 -- Jump to the previous diagnostic in the buffer
-map("n", "[d", "<Cmd>lua vim.diagnostic.goto_prev()<CR>", opts)
+map("n", "[d", "<Cmd>lua vim.diagnostic.jump({ count = -1 })<CR>", opts)
 
 -- Jump to the next diagnostic in the buffer
-map("n", "]d", "<Cmd>lua vim.diagnostic.goto_next()<CR>", opts)
+map("n", "]d", "<Cmd>lua vim.diagnostic.jump({ count = 1 })<CR>", opts)
 
 -- Jump to the first diagnostic in the buffer
-map("n", "[D", "<Cmd>lua vim.diagnostic.goto_first()<CR>", opts)
+map("n", "[D", "<Cmd>lua vim.diagnostic.jump({ count = -math.huge, wrap = false })<CR>", opts)
 
 -- Jump to the last diagnostic in the buffer
-map("n", "]D", "<Cmd>lua vim.diagnostic.goto_last()<CR>", opts)
+map("n", "]D", "<Cmd>lua vim.diagnostic.jump({ count = math.huge, wrap = false })<CR>", opts)
 
 -- Show diagnostics at the cursor position
 map("n", "<C-w>d", "<Cmd>lua vim.diagnostic.open_float()<CR>", opts)

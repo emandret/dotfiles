@@ -24,7 +24,15 @@ autocmd("BufReadPost", {
 -- Trim trailing whitespaces on save
 autocmd("BufWritePre", {
   pattern = "*",
-  command = [[%s/\s\+$//e]],
+  callback = function()
+    -- Keep diff context lines intact
+    if vim.bo.filetype == "diff" then
+      return
+    end
+    local view = vim.fn.winsaveview()
+    vim.cmd([[keeppatterns %s/\s\+$//e]])
+    vim.fn.winrestview(view)
+  end,
 })
 
 -- Highlight yanked text
@@ -54,7 +62,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(args)
     local client = vim.lsp.get_client_by_id(args.data.client_id)
     if client and client.server_capabilities.inlayHintProvider then
-      vim.lsp.inlay_hint.enable(true, { bufnr = 0 })
+      vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
     end
   end,
 })
@@ -73,7 +81,7 @@ autocmd("FileType", {
 autocmd("FileType", {
   pattern = "cpp",
   callback = function()
-    vim.bo.equalprg = "clang-format -style=Microsoft"
+    vim.bo.equalprg = "clang-format"
   end,
 })
 

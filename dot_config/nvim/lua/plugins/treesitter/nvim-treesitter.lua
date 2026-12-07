@@ -56,6 +56,7 @@ return {
         "groovy",
         "haskell",
         "hcl",
+        "helm",
         "hlsl",
         "html",
         "http",
@@ -139,9 +140,6 @@ return {
     },
     config = function(_, opts)
       require("nvim-treesitter").install(opts.ensure_installed)
-
-      -- Parse Helm as Go template
-      vim.treesitter.language.register("gotmpl", "helm")
 
       -- Enable highlight + indent per-buffer on FileType
       vim.api.nvim_create_autocmd("FileType", {

@@ -24,12 +24,12 @@ return {
               [vim.diagnostic.severity.ERROR] = "E",
             },
           },
-        },
-        inlay_hints = {
-          enabled = true,
-        },
-        codelens = {
-          enabled = false,
+          jump = {
+            -- Show the diagnostic under the cursor after a jump
+            on_jump = function(_, bufnr)
+              vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+            end,
+          },
         },
         capabilities = {
           workspace = {
@@ -38,10 +38,6 @@ return {
               willRename = true,
             },
           },
-        },
-        format = {
-          formatting_options = nil,
-          timeout_ms = nil,
         },
         servers = {
           ansiblels = {},
@@ -69,9 +65,6 @@ return {
           groovyls = {},
           helm_ls = {
             filetypes = { "helm" },
-            root_dir = function(fname)
-              return require("lspconfig.util").root_pattern("Chart.yaml")(fname) or vim.fs.dirname(fname)
-            end,
             on_attach = function(client, _)
               client.server_capabilities.documentFormattingProvider = false
               client.server_capabilities.documentRangeFormattingProvider = false
@@ -122,14 +115,6 @@ return {
       return ret
     end,
     config = function(_, opts)
-      if type(opts.diagnostics.signs) ~= "boolean" then
-        for severity, icon in pairs(opts.diagnostics.signs.text) do
-          local name = vim.diagnostic.severity[severity]:lower():gsub("^%l", string.upper)
-          name = "DiagnosticSign" .. name
-          vim.fn.sign_define(name, { text = icon, texthl = name, numhl = "" })
-        end
-      end
-
       vim.diagnostic.config(vim.deepcopy(opts.diagnostics))
 
       local servers = opts.servers
@@ -142,26 +127,27 @@ return {
         opts.capabilities or {}
       )
 
-      local function setup(server)
+      -- Register the server config, returns false if the server must not be enabled
+      local function configure(server)
         local server_opts = vim.tbl_deep_extend("force", {
           capabilities = vim.deepcopy(capabilities),
         }, servers[server] or {})
         if server_opts.enabled == false then
-          return
+          return false
         end
 
         if opts.setup[server] then
           if opts.setup[server](server, server_opts) then
-            return
+            return false
           end
         elseif opts.setup["*"] then
           if opts.setup["*"](server, server_opts) then
-            return
+            return false
           end
         end
 
         vim.lsp.config(server, server_opts)
-        vim.lsp.enable(server)
+        return true
       end
 
       local have_mason, mlsp = pcall(require, "mason-lspconfig")
@@ -171,24 +157,28 @@ return {
       end
 
       local ensure_installed = {}
+      local exclude = {} -- Servers mason-lspconfig must not enable on its own
       for server, server_opts in pairs(servers) do
         if server_opts then
           server_opts = server_opts == true and {} or server_opts
-          if server_opts.enabled ~= false then
-            if server_opts.mason == false or not vim.tbl_contains(all_mslp_servers, server) then
-              setup(server)
-            else
+          local managed = server_opts.mason ~= false and vim.tbl_contains(all_mslp_servers, server)
+          if server_opts.enabled ~= false and configure(server) then
+            if managed then
+              -- Installed by Mason, enabled by mason-lspconfig once available
               ensure_installed[#ensure_installed + 1] = server
+            else
+              vim.lsp.enable(server)
             end
+          elseif managed then
+            exclude[#exclude + 1] = server
           end
         end
       end
 
       if have_mason then
         mlsp.setup({
-          automatic_enable = true,
+          automatic_enable = { exclude = exclude },
           ensure_installed = ensure_installed,
-          handlers = { setup },
         })
       end
     end,

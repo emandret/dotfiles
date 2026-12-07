@@ -15,7 +15,7 @@ return {
       },
       update_focused_file = {
         enable = true,
-        update_cwd = false,
+        update_root = { enable = false },
       },
       filters = { dotfiles = true },
       renderer = {

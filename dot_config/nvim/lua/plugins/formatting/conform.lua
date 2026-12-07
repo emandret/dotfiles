@@ -8,23 +8,11 @@ return {
       {
         "<Leader>cf",
         function()
-          local conform = require("conform")
-          local mode = vim.api.nvim_get_mode().mode
-
-          -- Check whether we are in visual or visual line mode
-          if mode:match("^[vV]") then
-            conform.format({
-              range = {
-                ["start"] = vim.api.nvim_buf_get_mark(0, "<"),
-                ["end"] = vim.api.nvim_buf_get_mark(0, ">"),
-              },
-            })
-          else
-            conform.format()
-          end
+          -- In visual mode conform formats the current selection on its own
+          require("conform").format()
         end,
         mode = { "n", "v" },
-        desc = "Format Injected Langs",
+        desc = "Format Buffer or Selection",
       },
     },
     opts = function()
@@ -42,11 +30,9 @@ return {
           asm = { "asmfmt" },
           bash = { "shfmt" },
           bib = { "bibtex-tidy" },
-          c = { "clang-format" },
           cmake = { "cmake_format" },
           cpp = { "clang-format" },
           css = { "prettier" },
-          dockerfile = { "prettier" },
           go = { "goimports", "golines" },
           html = { "prettier" },
           java = { "google-java-format" },
@@ -63,7 +49,7 @@ return {
           sql = { "sqlfluff" },
           tex = { "tex-fmt" },
           typescript = { "prettier" },
-          yaml = { "yamlfmt", "yamlfix" },
+          yaml = { "yamlfmt" },
           helm = {}, -- Disable for Helm templates
         },
         -- The options you set here will be merged with the builtin formatters.
