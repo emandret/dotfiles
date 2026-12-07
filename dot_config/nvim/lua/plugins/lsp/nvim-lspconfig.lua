@@ -4,6 +4,7 @@ return {
     dependencies = {
       "mason.nvim",
       "mason-org/mason-lspconfig.nvim",
+      "hrsh7th/cmp-nvim-lsp",
     },
     opts = {
       diagnostics = {
@@ -28,14 +29,6 @@ return {
           on_jump = function(_, bufnr)
             vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
           end,
-        },
-      },
-      capabilities = {
-        workspace = {
-          fileOperations = {
-            didRename = true,
-            willRename = true,
-          },
         },
       },
       servers = {
@@ -114,15 +107,8 @@ return {
     config = function(_, opts)
       vim.diagnostic.config(opts.diagnostics)
 
-      -- Capabilities shared by every server
-      local has_cmp, cmp_nvim_lsp = pcall(require, "cmp_nvim_lsp")
-      vim.lsp.config("*", {
-        capabilities = vim.tbl_deep_extend(
-          "force",
-          has_cmp and cmp_nvim_lsp.default_capabilities() or {},
-          opts.capabilities
-        ),
-      })
+      -- Completion capabilities shared by every server
+      vim.lsp.config("*", { capabilities = require("cmp_nvim_lsp").default_capabilities() })
 
       for server, config in pairs(opts.servers) do
         vim.lsp.config(server, config)

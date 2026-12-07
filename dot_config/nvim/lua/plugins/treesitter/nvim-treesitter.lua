@@ -5,7 +5,6 @@ return {
     lazy = false,
     build = ":TSUpdate",
     cmd = { "TSInstall", "TSUpdate", "TSUpdateSync", "TSUninstall", "TSLog" },
-    opts_extend = { "ensure_installed" },
     opts = {
       ensure_installed = {
         "asm",

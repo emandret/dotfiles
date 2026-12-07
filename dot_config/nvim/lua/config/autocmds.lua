@@ -16,9 +16,14 @@ autocmd("FocusGained", {
   end,
 })
 
--- Restore cursor position
+-- Restore cursor position, except in commit messages and rebase todo lists
 autocmd("BufReadPost", {
-  callback = function()
+  callback = function(args)
+    -- This runs before the built-in detection sets the filetype option
+    local filetype = vim.filetype.match({ buf = args.buf })
+    if filetype == "gitcommit" or filetype == "gitrebase" then
+      return
+    end
     local line = vim.fn.line
     if line([['"]]) > 1 and line([['"]]) <= line("$") then
       vim.cmd('normal! g`"')
