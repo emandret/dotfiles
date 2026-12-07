@@ -4,7 +4,6 @@ return {
     branch = "main",
     lazy = false,
     build = ":TSUpdate",
-    cmd = { "TSInstall", "TSUpdate", "TSUpdateSync", "TSUninstall", "TSLog" },
     opts = {
       ensure_installed = {
         "asm",
@@ -52,7 +51,6 @@ return {
         "gotmpl",
         "gowork",
         "gpg",
-        "groovy",
         "haskell",
         "hcl",
         "helm",

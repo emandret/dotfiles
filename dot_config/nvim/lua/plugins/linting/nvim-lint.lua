@@ -7,31 +7,22 @@ return {
       events = { "BufWritePost", "BufReadPost", "InsertLeave" },
       linters_by_ft = {
         cmake = { "cmakelint" },
-        cpp = { "clangtidy", "trivy" },
-        css = { "eslint" },
         dockerfile = { "hadolint", "trivy" },
         env = { "dotenv_linter" },
         go = { "golangcilint" },
-        groovy = { "npm-groovy-lint" },
-        html = { "eslint" },
-        java = { "trivy" },
-        javascript = { "eslint" },
-        json = { "jsonlint" },
         markdown = { "markdownlint" },
         php = { "phpcs" },
-        python = { "flake8", "pylint" },
+        python = { "ruff" },
         rego = { "opa_check" },
-        rust = { "clippy" },
         sql = { "sqlfluff" },
         terraform = { "tflint", "trivy" },
         tex = { "chktex" },
-        typescript = { "eslint" },
         vim = { "vint" },
         yaml = { "yamllint" },
-        helm = { "yamllint" },
       },
-      -- Options merged over the built-in linter definitions
-      ---@type table<string,table>
+      -- Options merged over the built-in linter definitions, a function is
+      -- evaluated on each run
+      ---@type table<string,table|fun():table>
       linters = {
         golangcilint = {
           cmd = "golangci-lint",
@@ -51,6 +42,16 @@ return {
           stream = "stdout",
           ignore_exitcode = true,
         },
+        sqlfluff = function()
+          -- Also run outside sqlfluff projects, falling back to the ANSI dialect there
+          local config = vim.fs.find(
+            { ".sqlfluff", "pep8.ini", "pyproject.toml", "setup.cfg", "tox.ini" },
+            { path = vim.fs.dirname(vim.api.nvim_buf_get_name(0)), upward = true }
+          )[1]
+          return {
+            args = config and { "lint", "--format=json", "-" } or { "lint", "--format=json", "--dialect=ansi", "-" },
+          }
+        end,
       },
     },
     config = function(_, opts)
@@ -61,7 +62,8 @@ return {
       -- definition at startup is slow, golangcilint for example shells out.
       for name, override in pairs(opts.linters) do
         lint.linters[name] = function()
-          return vim.tbl_deep_extend("force", require("lint.linters." .. name), override)
+          local options = type(override) == "function" and override() or override
+          return vim.tbl_deep_extend("force", require("lint.linters." .. name), options)
         end
       end
 

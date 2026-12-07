@@ -99,8 +99,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
     lsp_map("n", "K", vim.lsp.buf.hover, "Show hover information (e.g. type info or documentation)")
     lsp_map("i", "<C-s>", vim.lsp.buf.signature_help, "Show function signature help")
 
-    -- gq{motion} is not remapped here. It formats the lines through the LSP
-    -- server via 'formatexpr' when the server supports range formatting,
-    -- otherwise it wraps text. Use <Leader>cf to format the whole buffer.
+    -- gq{motion} is not remapped here. It formats the lines through conform.nvim
+    -- via 'formatexpr', which falls back to the LSP server when no formatter is
+    -- configured. Use <Leader>cf to format the whole buffer.
   end,
 })

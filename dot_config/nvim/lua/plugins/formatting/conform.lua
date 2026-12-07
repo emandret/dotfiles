@@ -1,9 +1,13 @@
 return {
   {
     "stevearc/conform.nvim",
-    lazy = false,
     dependencies = { "mason.nvim" },
+    event = "BufWritePre",
     cmd = "ConformInfo",
+    init = function()
+      -- Format with gq{motion} through conform
+      vim.o.formatexpr = "v:lua.require'conform'.formatexpr()"
+    end,
     keys = {
       {
         "<Leader>cf",
@@ -41,7 +45,7 @@ return {
         lua = { "stylua" },
         markdown = { "prettier" },
         php = { "php_cs_fixer" },
-        python = { "isort", "black" },
+        python = { "ruff_organize_imports", "ruff_format" },
         ruby = { "rubyfmt" },
         rust = { "rustfmt" },
         sh = { "shfmt" },

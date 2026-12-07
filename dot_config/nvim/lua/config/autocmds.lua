@@ -70,9 +70,9 @@ autocmd("BufEnter", {
       return
     end
 
-    -- Early return if netrw or not a directory
+    -- Early return if not a directory
     local path = vim.fn.expand("%:p")
-    if vim.bo[0].filetype == "netrw" or vim.fn.isdirectory(path) == 0 then
+    if vim.fn.isdirectory(path) == 0 then
       return
     end
 
@@ -100,26 +100,3 @@ autocmd("LspAttach", {
     end
   end,
 })
-
--- -----------------------------------------------------------------------------
--- FORMATTERS
--- -----------------------------------------------------------------------------
-
--- Programs used by the = operator
-local equalprg = {
-  markdown = "prettier --parser markdown",
-  cpp = "clang-format",
-  python = "black --quiet -",
-  terraform = "terraform fmt -",
-  yaml = "yamlfmt -",
-  ["yaml.*"] = "yamlfmt -",
-}
-
-for filetype, program in pairs(equalprg) do
-  autocmd("FileType", {
-    pattern = filetype,
-    callback = function()
-      vim.bo.equalprg = program
-    end,
-  })
-end

@@ -54,7 +54,6 @@ return {
             },
           },
         },
-        groovyls = {},
         helm_ls = {
           filetypes = { "helm" },
           on_attach = function(client, _)
@@ -63,7 +62,6 @@ return {
           end,
         },
         html = {},
-        java_language_server = {},
         jdtls = {},
         jinja_lsp = {},
         jsonls = {},
@@ -94,9 +92,16 @@ return {
         nginx_language_server = {},
         pyright = {},
         regal = {},
-        rust_analyzer = {},
+        rust_analyzer = {
+          settings = {
+            ["rust-analyzer"] = {
+              -- Check with clippy on save instead of cargo check
+              check = { command = "clippy" },
+            },
+          },
+        },
         sqls = {},
-        systemd_ls = {},
+        systemd_lsp = {},
         terraformls = {},
         texlab = {},
         ts_ls = {},
@@ -126,7 +131,9 @@ return {
           vim.lsp.enable(server)
         end
       end
-      mason_lspconfig.setup({ ensure_installed = ensure_installed })
+      -- Only the servers configured here are enabled, not every installed Mason
+      -- package that happens to be a language server
+      mason_lspconfig.setup({ ensure_installed = ensure_installed, automatic_enable = ensure_installed })
     end,
   },
 }

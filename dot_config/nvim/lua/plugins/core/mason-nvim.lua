@@ -1,3 +1,36 @@
+-- Formatter and linter names that differ from the Mason package providing them
+local packages = {
+  cmake_format = "cmakelang",
+  dotenv_linter = "dotenv-linter",
+  golangcilint = "golangci-lint",
+  opa_check = "opa",
+  php_cs_fixer = "php-cs-fixer",
+  ruff_format = "ruff",
+  ruff_organize_imports = "ruff",
+}
+
+-- Options of another plugin spec, read without loading the plugin
+local function spec_opts(name)
+  local plugin = require("lazy.core.config").spec.plugins[name]
+  return plugin and require("lazy.core.plugin").values(plugin, "opts", false) or {}
+end
+
+-- Whether the system already provides the package, Mason only fills the gaps
+local function on_path(pkg)
+  local bins = pkg.spec.bin or {}
+  -- The binary named after the package is the one that matters, the others
+  -- are helper scripts
+  if bins[pkg.name] then
+    return vim.fn.executable(pkg.name) == 1
+  end
+  for bin in pairs(bins) do
+    if vim.fn.executable(bin) == 0 then
+      return false
+    end
+  end
+  return next(bins) ~= nil
+end
+
 return {
   {
     -- Mason is a Neovim package manager to install:
@@ -5,88 +38,29 @@ return {
     -- linters (used by nvim-lint)
     -- formatters (used by conform.nvim)
     "mason-org/mason.nvim",
-    cmd = "Mason",
+    -- Loaded at startup as a dependency of nvim-lspconfig, the key only adds a mapping
     keys = { { "<Leader>cm", "<Cmd>Mason<CR>", desc = "Mason" } },
     build = ":MasonUpdate",
     opts = {
       PATH = "append", -- Make sure the system PATH takes precedence over Mason's bin path
+      -- Extra tools only. LSP servers are installed by mason-lspconfig, formatters
+      -- and linters are collected from the conform.nvim and nvim-lint specs.
       ensure_installed = {
-        "ansible-language-server",
         "ansible-lint",
-        "asm-lsp",
-        "asmfmt",
         "ast-grep",
         "autopep8",
-        "awk-language-server",
-        "bash-language-server",
-        "bibtex-tidy",
-        "black",
-        "clang-format",
-        "clangd",
-        "cmake-language-server",
-        "cmakelang",
-        "cmakelint",
         "crlfmt",
-        "css-lsp",
-        "docker-compose-language-service",
-        "dockerfile-language-server",
-        "dotenv-linter",
-        "eslint-lsp",
-        "flake8",
         "gitleaks",
-        "goimports",
-        "golangci-lint",
-        "golines",
         "gomodifytags",
-        "google-java-format",
-        "gopls",
         "gotests",
-        "groovy-language-server",
-        "hadolint",
-        "helm-ls",
-        "html-lsp",
-        "isort",
-        "java-language-server",
-        "jdtls",
-        "jinja-lsp",
         "jq",
-        "json-lsp",
-        "jsonlint",
-        "jsonnet-language-server",
-        "jsonnetfmt",
         "jupytext",
         "kube-linter",
-        "lua-language-server",
-        "markdownlint",
-        "nginx-language-server",
-        "npm-groovy-lint",
-        "opa",
-        "php-cs-fixer",
-        "prettier",
-        "pylint",
-        "pyright",
-        "regal",
-        "rubyfmt",
-        "rust-analyzer",
         "semgrep",
         "shellcheck",
-        "shfmt",
-        "sqlfluff",
-        "sqls",
-        "stylua",
         "systemdlint",
-        "terraform-ls",
         "terraform",
-        "tex-fmt",
-        "texlab",
-        "tflint",
-        "trivy",
-        "typescript-language-server",
-        "vim-language-server",
-        "yaml-language-server",
         "yamlfix",
-        "yamlfmt",
-        "yamllint",
         "yapf",
         -- Note: you can find additional packages to install at:
         -- https://mason-registry.dev/registry/list
@@ -96,15 +70,34 @@ return {
     ---@param opts MasonSettings | {ensure_installed: string[]}
     config = function(_, opts)
       require("mason").setup(opts)
-      local mr = require("mason-registry")
-      mr.refresh(function()
-        for _, tool in ipairs(opts.ensure_installed) do
-          local p = mr.get_package(tool)
-          if not p:is_installed() then
-            p:install()
+
+      local tools = {}
+      for _, tool in ipairs(opts.ensure_installed) do
+        tools[tool] = true
+      end
+      for _, by_ft in ipairs({
+        spec_opts("conform.nvim").formatters_by_ft or {},
+        spec_opts("nvim-lint").linters_by_ft or {},
+      }) do
+        for _, names in pairs(by_ft) do
+          for _, name in ipairs(names) do
+            tools[packages[name] or name] = true
           end
         end
-      end)
+      end
+
+      local mr = require("mason-registry")
+      mr.refresh(vim.schedule_wrap(function()
+        -- Not every tool is a Mason package, rustfmt and clippy come with rustup
+        for _, name in ipairs(mr.get_all_package_names()) do
+          if tools[name] then
+            local p = mr.get_package(name)
+            if not p:is_installed() and not on_path(p) then
+              p:install()
+            end
+          end
+        end
+      end))
     end,
   },
 }

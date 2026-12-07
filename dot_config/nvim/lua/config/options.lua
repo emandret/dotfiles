@@ -58,6 +58,10 @@ set.shiftwidth = 2
 -- Enable syntax-based indentation
 set.smartindent = true
 
+-- Keep equalprg empty so that the = operator indents. Formatting is done by
+-- conform.nvim, with gq{motion} or <Leader>cf.
+set.equalprg = ""
+
 -- Convert tabs into spaces and use the shiftwidth value for soft tabs
 set.expandtab = true
 set.softtabstop = -1
@@ -93,9 +97,3 @@ if vim.env.SSH_TTY ~= nil then
     }
   end
 end
-
--- -----------------------------------------------------------------------------
--- COLORSCHEME
--- -----------------------------------------------------------------------------
-
-vim.cmd("colorscheme default")
