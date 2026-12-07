@@ -42,6 +42,7 @@ return {
       },
       sort = { sorter = "case_sensitive" },
     },
+    cmd = { "NvimTreeToggle", "NvimTreeFindFile", "NvimTreeRefresh" },
     keys = {
       { "<Leader>tt", "<Cmd>NvimTreeToggle<CR>", desc = "Toggle File Tree (nvim-tree)" },
       { "<Leader>tc", "<Cmd>NvimTreeFindFile<CR>", desc = "Find Current File in Tree (nvim-tree)" },

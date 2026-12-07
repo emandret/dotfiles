@@ -4,7 +4,9 @@ set -euxo pipefail
 
 packages=(
   argocd
+  asmfmt
   bash
+  bibtex-tidy
   black
   clang-format
   cmake
@@ -15,25 +17,34 @@ packages=(
   git
   gnupg
   go
+  go-jsonnet
+  goimports
+  golines
   helm
   htop
+  isort
   jq
   kind
   kubecolor
+  argoproj/tap/kubectl-argo-rollouts
   kubectx
   kubernetes-cli
   neovim
   nmap
   node
   pandoc
+  php-cs-fixer
   prettier
   pyenv
   qemu
   ripgrep
+  rubyfmt
   shellcheck
   shfmt
+  sqlfluff
   stylua
   hashicorp/tap/terraform
+  tex-fmt
   tmux
   tree
   tree-sitter-cli

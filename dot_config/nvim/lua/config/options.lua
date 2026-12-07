@@ -155,7 +155,6 @@ vim.filetype.add({
     [".*%.h"] = "cpp",
     [".*%.hpp"] = "cpp",
     [".*%.cpp"] = "cpp",
-    [".*%.env"] = "dotenv",
     [".*%.groovy"] = "groovy",
     [".*%.makefile"] = "make",
     [".*%.mk"] = "make",

@@ -101,6 +101,7 @@ return {
           },
           nginx_language_server = {},
           pyright = {},
+          regal = {},
           rust_analyzer = {},
           sqls = {},
           systemd_ls = {},

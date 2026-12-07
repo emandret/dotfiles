@@ -16,8 +16,9 @@ map("i", "jj", "<ESC>", opts)
 map("n", "<Leader>/", ":let @/=''<CR>", opts)
 
 -- Remap j/k to their visual line counterparts and vice-versa
-map("n", "j", "gj", opts)
-map("n", "k", "gk", opts)
+-- With a count they move by real lines, to match the relative line numbers
+map("n", "j", "v:count == 0 ? 'gj' : 'j'", { noremap = true, silent = true, expr = true })
+map("n", "k", "v:count == 0 ? 'gk' : 'k'", { noremap = true, silent = true, expr = true })
 map("n", "gj", "j", opts)
 map("n", "gk", "k", opts)
 
@@ -79,7 +80,13 @@ map("n", "grr", "<Cmd>lua vim.lsp.buf.references()<CR>", opts)
 map("n", "grt", "<Cmd>lua vim.lsp.buf.type_definition()<CR>", opts)
 
 -- Show hover information (e.g. type info or documentation)
-map("n", "K", "<Cmd>lua vim.lsp.buf.hover()<CR>", opts)
+-- Without an LSP client K keeps its default (e.g. the tag lookup in help buffers)
+map(
+  "n",
+  "K",
+  "luaeval('#vim.lsp.get_clients({ bufnr = 0 })') > 0 ? '<Cmd>lua vim.lsp.buf.hover()<CR>' : 'K'",
+  { noremap = true, silent = true, expr = true }
+)
 
 -- gq{motion} is not remapped here. It formats the lines through the LSP server
 -- via 'formatexpr' when the server supports range formatting, otherwise it

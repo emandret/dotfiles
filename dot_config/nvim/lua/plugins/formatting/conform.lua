@@ -67,6 +67,17 @@ return {
           shfmt = {
             prepend_args = { "-i", "2", "-ci" },
           },
+          sqlfluff = {
+            -- Also run outside sqlfluff projects, falling back to the ANSI dialect there
+            require_cwd = false,
+            args = function(_, ctx)
+              local config = vim.fs.find(
+                { ".sqlfluff", "pep8.ini", "pyproject.toml", "setup.cfg", "tox.ini" },
+                { path = ctx.dirname, upward = true }
+              )[1]
+              return config and { "fix", "-" } or { "fix", "--dialect=ansi", "-" }
+            end,
+          },
         },
       }
       return opts

@@ -39,7 +39,8 @@ return {
             cmp.abort()
             fallback()
           end,
-          ["<Tab>"] = function(fallback)
+          -- Also mapped in select mode, where snippet placeholders are edited
+          ["<Tab>"] = cmp.mapping(function(fallback)
             if cmp.visible() then
               cmp.select_next_item()
             elseif luasnip.expand_or_jumpable() then
@@ -47,8 +48,8 @@ return {
             else
               fallback()
             end
-          end,
-          ["<S-Tab>"] = function(fallback)
+          end, { "i", "s" }),
+          ["<S-Tab>"] = cmp.mapping(function(fallback)
             if cmp.visible() then
               cmp.select_prev_item()
             elseif luasnip.jumpable(-1) then
@@ -56,7 +57,7 @@ return {
             else
               fallback()
             end
-          end,
+          end, { "i", "s" }),
         }),
         sources = cmp.config.sources({
           { name = "lazydev" },
