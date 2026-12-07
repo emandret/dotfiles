@@ -10,8 +10,12 @@ packages=(
   black
   clang-format
   cmake
+  cmake-lint
   coreutils
+  dotenv-linter
+  eslint
   etcd
+  flake8
   fzf
   gh
   git
@@ -19,23 +23,31 @@ packages=(
   go
   go-jsonnet
   goimports
+  golangci-lint
   golines
+  google-java-format
+  hadolint
   helm
   htop
   isort
   jq
+  jsonlint
   kind
   kubecolor
   argoproj/tap/kubectl-argo-rollouts
   kubectx
   kubernetes-cli
+  markdownlint-cli
   neovim
   nmap
   node
+  opa
   pandoc
+  php-code-sniffer
   php-cs-fixer
   prettier
   pyenv
+  pylint
   qemu
   ripgrep
   rubyfmt
@@ -48,10 +60,13 @@ packages=(
   tmux
   tree
   tree-sitter-cli
+  trivy
   vim
+  vint
   watch
   wget
   yamlfmt
+  yamllint
   yq
 )
 
@@ -66,6 +81,7 @@ casks=(
   gcloud-cli
   datagrip
   mactex-no-gui
+  terraform-linters/tap/tflint
 )
 
 if ! command -v brew >/dev/null 2>&1; then
