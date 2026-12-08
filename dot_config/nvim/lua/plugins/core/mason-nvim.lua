@@ -1,6 +1,5 @@
 -- Formatter and linter names that differ from the Mason package providing them
 local packages = {
-  cmake_format = "cmakelang",
   dotenv_linter = "dotenv-linter",
   golangcilint = "golangci-lint",
   opa_check = "opa",

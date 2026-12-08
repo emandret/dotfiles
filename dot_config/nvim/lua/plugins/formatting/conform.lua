@@ -33,7 +33,7 @@ return {
         asm = { "asmfmt" },
         bash = { "shfmt" },
         bib = { "bibtex-tidy" },
-        cmake = { "cmake_format" },
+        cmake = { "gersemi" },
         cpp = { "clang-format" },
         css = { "prettier" },
         go = { "goimports", "golines" },
@@ -58,6 +58,18 @@ return {
       -- Options merged over the built-in formatter definitions
       ---@type table<string, conform.FormatterConfigOverride|fun(bufnr: integer): nil|conform.FormatterConfigOverride>
       formatters = {
+        php_cs_fixer = {
+          -- Without a project config it would otherwise answer its own prompt and
+          -- write a config, a .gitignore and a cache into the working directory
+          append_args = { "--no-interaction", "--using-cache=no" },
+        },
+        rubyfmt = {
+          -- Panics on a file outside the working directory when that directory
+          -- has a .gitignore
+          cwd = function(_, ctx)
+            return ctx.dirname
+          end,
+        },
         shfmt = {
           prepend_args = { "-i", "2", "-ci" },
         },

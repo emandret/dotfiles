@@ -147,7 +147,10 @@ return {
           if not pcall(vim.treesitter.start, buf, lang) then
             return
           end
-          vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          -- Keep the runtime indent script of a language without an indent query
+          if vim.treesitter.query.get(lang, "indents") then
+            vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
         end,
       })
     end,

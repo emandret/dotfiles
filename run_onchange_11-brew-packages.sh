@@ -13,10 +13,9 @@ packages=(
   cmake-lint
   coreutils
   dotenv-linter
-  eslint
   etcd
-  flake8
   fzf
+  gersemi
   gh
   git
   gnupg
@@ -31,7 +30,6 @@ packages=(
   htop
   isort
   jq
-  jsonlint
   kind
   kubecolor
   argoproj/tap/kubectl-argo-rollouts
@@ -42,15 +40,16 @@ packages=(
   nmap
   node
   opa
+  openjdk@21
   pandoc
   php-code-sniffer
   php-cs-fixer
   prettier
   pyenv
-  pylint
   qemu
   ripgrep
   rubyfmt
+  ruff
   shellcheck
   shfmt
   sqlfluff

@@ -24,24 +24,31 @@ return {
       -- evaluated on each run
       ---@type table<string,table|fun():table>
       linters = {
-        golangcilint = {
-          cmd = "golangci-lint",
-          args = {
-            "run",
-            "--fast-only",
-            "--show-stats=false",
-            "--issues-exit-code=0",
-            "--output.json.path=stdout",
-            "--path-mode=abs",
-            -- Lint the package of the current file
-            function()
-              return vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":h")
-            end,
-          },
-          stdin = false,
-          stream = "stdout",
+        chktex = {
+          -- Exits with 2 when it reports warnings
           ignore_exitcode = true,
         },
+        golangcilint = function()
+          -- Lint the package of the current file
+          local dir = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(0), ":h")
+          return {
+            cmd = "golangci-lint",
+            -- Packages only load from inside their module
+            cwd = dir,
+            args = {
+              "run",
+              "--fast-only",
+              "--show-stats=false",
+              "--issues-exit-code=0",
+              "--output.json.path=stdout",
+              "--path-mode=abs",
+              dir,
+            },
+            stdin = false,
+            stream = "stdout",
+            ignore_exitcode = true,
+          }
+        end,
         sqlfluff = function()
           -- Also run outside sqlfluff projects, falling back to the ANSI dialect there
           local config = vim.fs.find(
