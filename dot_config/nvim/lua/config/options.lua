@@ -67,6 +67,17 @@ set.expandtab = true
 set.softtabstop = -1
 
 -- -----------------------------------------------------------------------------
+-- PROVIDERS
+-- -----------------------------------------------------------------------------
+
+-- No remote plugins are used, disable the providers rather than installing
+-- their host packages
+vim.g.loaded_node_provider = 0
+vim.g.loaded_perl_provider = 0
+vim.g.loaded_python3_provider = 0
+vim.g.loaded_ruby_provider = 0
+
+-- -----------------------------------------------------------------------------
 -- OSC52 CLIPBOARD SUPPORT
 -- -----------------------------------------------------------------------------
 

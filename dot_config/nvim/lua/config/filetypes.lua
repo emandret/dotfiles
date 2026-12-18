@@ -7,13 +7,6 @@ local function is_helm_chart(path)
   return hit and vim.fs.dirname(hit) or nil
 end
 
-local compose_files = {
-  ["compose.yaml"] = true,
-  ["compose.yml"] = true,
-  ["docker-compose.yaml"] = true,
-  ["docker-compose.yml"] = true,
-}
-
 local function yaml_ft_from_path(path, bufnr)
   path = path or vim.api.nvim_buf_get_name(bufnr)
   if not path then
@@ -26,22 +19,30 @@ local function yaml_ft_from_path(path, bufnr)
     return "helm"
   end
 
-  -- Filetypes expected by docker_compose_language_service and ansiblels
-  if compose_files[vim.fs.basename(path)] then
-    return "yaml.docker-compose"
-  end
-  if path:find("/playbooks/", 1, true) or path:find("/roles/.+/tasks/") or path:find("/roles/.+/handlers/") then
-    return "yaml.ansible"
-  end
-
   return "yaml"
 end
 
--- Only what differs from the built-in detection is defined here
+-- Only what differs from the built-in detection is defined here. Filetypes
+-- returned by a function are unknown to :checkhealth vim.lsp, so each one
+-- also has a static mapping.
 vim.filetype.add({
+  -- Filetype expected by docker_compose_language_service
+  filename = {
+    ["compose.yaml"] = "yaml.docker-compose",
+    ["compose.yml"] = "yaml.docker-compose",
+    ["docker-compose.yaml"] = "yaml.docker-compose",
+    ["docker-compose.yml"] = "yaml.docker-compose",
+  },
   pattern = {
-    -- Helm, docker-compose and ansible aware detection
+    -- Helm aware detection
     [".*%.ya?ml"] = yaml_ft_from_path,
+    -- Named templates of a chart, _helpers.tpl and the like
+    [".*/templates/_.*%.tpl"] = "helm",
+
+    -- Filetype expected by ansiblels, ahead of the generic YAML pattern
+    [".*/playbooks/.*%.ya?ml"] = { "yaml.ansible", { priority = 10 } },
+    [".*/roles/.*/tasks/.*%.ya?ml"] = { "yaml.ansible", { priority = 10 } },
+    [".*/roles/.*/handlers/.*%.ya?ml"] = { "yaml.ansible", { priority = 10 } },
 
     -- Treat C sources as C++
     [".*%.c"] = "cpp",

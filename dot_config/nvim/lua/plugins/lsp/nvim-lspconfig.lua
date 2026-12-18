@@ -36,13 +36,16 @@ return {
         asm_lsp = {},
         awk_ls = {},
         bashls = {},
-        clangd = {},
+        -- The defaults minus the doxygen filetypes, which nothing here detects
+        clangd = { filetypes = { "c", "cpp", "objc", "objcpp", "cuda" } },
         cmake = {},
         cssls = {},
         docker_compose_language_service = {},
         dockerls = {},
         eslint = {},
         gopls = {
+          -- No gotmpl detection, Go templates in charts are helm
+          filetypes = { "go", "gomod", "gowork" },
           settings = {
             gopls = {
               analyses = {
@@ -65,7 +68,8 @@ return {
         jdtls = {},
         jinja_lsp = {},
         jsonls = {},
-        jsonnet_ls = {},
+        -- .libsonnet files are detected as jsonnet
+        jsonnet_ls = { filetypes = { "jsonnet" } },
         lua_ls = {
           settings = {
             Lua = {
@@ -106,7 +110,8 @@ return {
         texlab = {},
         ts_ls = {},
         vimls = {},
-        yamlls = {},
+        -- No yaml.gitlab or yaml.helm-values detection
+        yamlls = { filetypes = { "yaml", "yaml.docker-compose" } },
       },
     },
     config = function(_, opts)

@@ -30,6 +30,10 @@ require("lazy").setup({
     { import = "plugins.diagnostics" }, -- Diagnostics
   },
 
+  rocks = { -- No plugin needs luarocks
+    enabled = false,
+  },
+
   checker = { -- Automatically check for plugin updates
     enabled = true, -- Check for plugin updates periodically
     notify = false, -- Notify on update

@@ -15,11 +15,11 @@ macos-titlebar-proxy-icon = hidden
 window-padding-color = extend
 window-padding-balance = true
 
-# Sets the size for new windows; also enables Window > Return To Default Size
+# Sets the size for new windows
 window-width = 121
 window-height = 36
 
-background-opacity = 0.9
+background-opacity = 0.8
 cursor-style-blink = false
 macos-option-as-alt = left
 
@@ -34,6 +34,19 @@ bell-features = system,attention,title
 # Defaults send esc:b / esc:f; unbind so tmux gets M-Left / M-Right
 keybind = alt+arrow_left=unbind
 keybind = alt+arrow_right=unbind
+
+# Pass non-super defaults through to nvim unless a selection or search is active
+keybind = ctrl+tab=unbind
+keybind = ctrl+shift+tab=unbind
+keybind = performable:shift+arrow_left=adjust_selection:left
+keybind = performable:shift+arrow_right=adjust_selection:right
+keybind = performable:shift+arrow_up=adjust_selection:up
+keybind = performable:shift+arrow_down=adjust_selection:down
+keybind = performable:shift+page_up=adjust_selection:page_up
+keybind = performable:shift+page_down=adjust_selection:page_down
+keybind = performable:shift+home=adjust_selection:home
+keybind = performable:shift+end=adjust_selection:end
+keybind = performable:escape=end_search
 
 # iTerm2 "Default" profile colours
 background = #000000
