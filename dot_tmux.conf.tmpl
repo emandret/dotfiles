@@ -4,7 +4,6 @@
 {{- end -}}
 # Enable xterm support
 set -g default-terminal 'tmux-256color'
-set-option -ga terminal-overrides ',xterm-256color:Tc'
 set-window-option -g xterm-keys on
 
 # Enable osc52 clipboard support
@@ -14,12 +13,11 @@ set -s set-clipboard on
 setw -g word-separators " \n"
 
 # Enable mouse support
-set -g mouse on
+set -g mouse      on
 set -g base-index 1
 unbind -n MouseDown3Pane
 
 {{ with lookPath "zsh" -}}
-# Use zsh as the default shell.
 set-option -g default-shell {{ . }}
 {{- end }}
 
@@ -36,9 +34,6 @@ set -sg escape-time 0
 
 # Set scrollback history buffer to 10k lines
 set -g history-limit 10000
-
-# Highlight tabs where activity occurred
-setw -g monitor-activity on
 
 # Bind the prefix key to C-b
 set -g prefix C-b
@@ -94,17 +89,58 @@ bind -Tcopy-mode-vi y send-keys -X copy-pipe-and-cancel '{{ $clip }}'
 # Use the mouse to drag and select text
 bind -Tcopy-mode-vi MouseDragEnd1Pane send -X copy-pipe-and-cancel '{{ $clip }}'
 
-# Double-click to select a word and right-click to copy
-bind -n DoubleClick1Pane select-pane \; copy-mode -M \; send-keys -X select-word
+# Double-click to select, copy and deselect a word (passed through to apps
+# that grab the mouse, e.g. vim with mouse=a)
+bind -n DoubleClick1Pane select-pane -t = \; if -F '#{||:#{pane_in_mode},#{mouse_any_flag}}' { send -M } { copy-mode -H ; send -X select-word ; run -d0.2 ; send -X copy-pipe-and-cancel '{{ $clip }}' }
+bind -Tcopy-mode-vi DoubleClick1Pane select-pane \; send -X select-word \; run -d0.2 \; send -X copy-pipe-and-cancel '{{ $clip }}'
+
+# Right-click to copy the current selection
 bind -Tcopy-mode-vi MouseUp3Pane send -X copy-pipe-and-cancel '{{ $clip }}'
 
-# Theme
-set -g pane-active-border-style     fg=green
-set -g status-style                 bg=default
-set -g status-justify               centre
-set -g status-position              bottom
-set -g status-left-length           0
-set -g status-right-length          0
-set -g status-left                  ''
-set -g status-right                 ''
-set -g window-status-current-format "#[bold,fg=green] #I:#W* "
+# Theme: tab bar on top with a green underline
+set -g status-position              top
+set -g status-justify               left
+set -g status-style                 "bg=#121212,fg=#808080,underscore,us=green"
+set -g status-left                  ""
+set -g status-right                 ""
+set -g window-status-separator      ""
+set -g window-status-format         "#{E:@tab}"
+set -g window-status-current-style  "bg=#2c2c2c,fg=white,bold"
+set -g window-status-current-format "#{?client_prefix,#[fg=yellow],}#{E:@tab}"
+
+# Copy-mode selection: black on yellow
+set -g mode-style "bg=yellow,fg=black"
+
+# Hide the tab bar when the session has a single tab
+set-hook -g session-created 'set -F status "#{?#{==:#{session_windows},1},off,on}"'
+set-hook -g window-linked   'set -F status "#{?#{==:#{session_windows},1},off,on}"'
+set-hook -g window-unlinked 'set -F status "#{?#{==:#{session_windows},1},off,on}"'
+
+# Enable coloured underlines
+set -as terminal-features ',xterm*:usstyle'
+
+# Highlight tabs that rang the bell
+set -g bell-action              other
+set -g window-status-bell-style "fg=red,bold"
+
+# Claude marker, set by ~/.claude/hooks/tmux-claude-status.sh
+# yellow = working (spinning), red = waiting, green = done
+set -g @claude_spin   "#{?#{==:#{@claude_frame},0},\u00B7,#{?#{==:#{@claude_frame},1},\u2722,#{?#{==:#{@claude_frame},2},\u2733,#{?#{==:#{@claude_frame},3},\u2736,#{?#{==:#{@claude_frame},4},\u273B,#{?#{==:#{@claude_frame},5},\u273D,#{?#{==:#{@claude_frame},6},\u273B,#{?#{==:#{@claude_frame},7},\u2736,#{?#{==:#{@claude_frame},8},\u2733,\u2722}}}}}}}}}"
+set -g @claude_colour "#{?#{==:#{@claude},busy},yellow,#{?#{==:#{@claude},waiting},red,green}}"
+set -g @claude_mark   "#{?@claude, #[fg=#{E:@claude_colour}]#{?#{==:#{@claude},busy},#{E:@claude_spin},\u273B}#[fg=default],}"
+set -g @tab_zoom      "#{?window_zoomed_flag, (z),}"
+set -g @tab_bell      "#{?#{&&:#{window_bell_flag},#{@claude}},#[fg=#{E:@claude_colour}],}"
+
+# Equal-width tabs with centred labels; the remainder columns go one each to
+# the first tabs so the bar fills the full width
+set -g renumber-windows on
+set -g @tab_label_w     "#{e|+:#{e|+:#{n:window_index},#{w:window_name}},#{e|+:#{?@claude,3,1},#{?window_zoomed_flag,4,0}}}"
+set -g @tab_w           "#{e|+:#{e|/:#{client_width},#{session_windows}},#{e|<:#{e|-:#{window_index},#{base-index}},#{e|m:#{client_width},#{session_windows}}}}"
+set -g @tab_pad_l       "#{e|/:#{e|-:#{E:@tab_w},#{E:@tab_label_w}},2}"
+set -g @tab_pad_r       "#{e|-:#{e|-:#{E:@tab_w},#{E:@tab_label_w}},#{E:@tab_pad_l}}"
+set -g @tab             "#{R: ,#{E:@tab_pad_l}}#{E:@tab_bell}#I #W#{E:@tab_zoom}#{E:@claude_mark}#{R: ,#{E:@tab_pad_r}}"
+
+# Pane borders: grey, with the active pane in green
+set -g pane-border-style        "fg=brightblack"
+set -g pane-active-border-style "fg=green"
+set -g pane-border-indicators   colour

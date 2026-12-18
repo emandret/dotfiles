@@ -89,6 +89,6 @@ sudo apt-get update
 sudo apt-get install -y "${packages[@]}"
 
 for package in "${optional[@]}"; do
-  sudo apt-get install -y "$package" ||
+  sudo apt-get install -y "${package}" ||
     echo "Warning: ${package} unavailable in the configured repositories, skipped" >&2
 done

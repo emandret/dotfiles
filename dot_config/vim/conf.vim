@@ -172,7 +172,6 @@ autocmd BufNewFile,BufReadPost *.h,*.hpp,*.c,*.cc,*.cpp set filetype=cpp
 autocmd BufNewFile,BufReadPost Dockerfile,Dockerfile.* set filetype=dockerfile
 autocmd BufNewFile,BufReadPost *.tf,*.tfvars set filetype=terraform
 autocmd BufNewFile,BufReadPost *.yaml,*.yml set filetype=yaml
-autocmd BufNewFile,BufReadPost Jenkinsfile,*.groovy set filetype=groovy
 
 " use tab indentation for makefile
 autocmd FileType make set tabstop=8 shiftwidth=8 softtabstop=0 noexpandtab

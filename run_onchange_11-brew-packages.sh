@@ -4,51 +4,84 @@ set -euxo pipefail
 
 packages=(
   argocd
+  asmfmt
   bash
+  bibtex-tidy
   black
   clang-format
+  replicatedhq/replicated/cli
   cmake
+  cmake-lint
   coreutils
+  dotenv-linter
   etcd
   fzf
+  gersemi
   gh
   git
   gnupg
   go
+  go-jsonnet
+  goimports
+  golangci-lint
+  golines
+  google-java-format
+  hadolint
   helm
   htop
+  isort
   jq
   kind
   kubecolor
+  argoproj/tap/kubectl-argo-rollouts
   kubectx
   kubernetes-cli
+  markdownlint-cli
   neovim
   nmap
   node
+  opa
+  openjdk@21
   pandoc
+  php-code-sniffer
+  php-cs-fixer
   prettier
   pyenv
   qemu
   ripgrep
+  rubyfmt
+  ruff
   shellcheck
   shfmt
+  sqlfluff
   stylua
-  terraform
+  hashicorp/tap/terraform
+  tex-fmt
   tmux
   tree
   tree-sitter-cli
+  trivy
   vim
+  vint
   watch
   wget
   yamlfmt
+  yamllint
   yq
 )
 
 casks=(
   bitwarden
   font-dejavu-sans-mono-nerd-font
-  iterm2
+  ghostty
   monitorcontrol
+  notion
+  linear
+  docker
+  gcloud-cli
+  datagrip
+  mactex-no-gui
+  terraform-linters/tap/tflint
 )
 
 if ! command -v brew >/dev/null 2>&1; then
