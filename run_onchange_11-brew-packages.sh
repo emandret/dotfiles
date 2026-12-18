@@ -13,6 +13,7 @@ packages=(
   cmake
   cmake-lint
   coreutils
+  crane
   dotenv-linter
   etcd
   fzf
@@ -42,6 +43,7 @@ packages=(
   node
   opa
   openjdk@21
+  oras
   pandoc
   php-code-sniffer
   php-cs-fixer
