@@ -138,7 +138,7 @@ set -g @tab_label_w     "#{e|+:#{e|+:#{n:window_index},#{w:window_name}},#{e|+:#
 set -g @tab_w           "#{e|+:#{e|/:#{client_width},#{session_windows}},#{e|<:#{e|-:#{window_index},#{base-index}},#{e|m:#{client_width},#{session_windows}}}}"
 set -g @tab_pad_l       "#{e|/:#{e|-:#{E:@tab_w},#{E:@tab_label_w}},2}"
 set -g @tab_pad_r       "#{e|-:#{e|-:#{E:@tab_w},#{E:@tab_label_w}},#{E:@tab_pad_l}}"
-set -g @tab             "#{R: ,#{E:@tab_pad_l}}#{E:@tab_bell}#I #W#{E:@tab_zoom}#{E:@claude_mark}#{R: ,#{E:@tab_pad_r}}"
+set -g @tab             "#{R: ,#{E:@tab_pad_l}}#{E:@tab_bell}#I:#W#{E:@tab_zoom}#{E:@claude_mark}#{R: ,#{E:@tab_pad_r}}"
 
 # Pane borders: grey, with the active pane in green
 set -g pane-border-style        "fg=brightblack"
