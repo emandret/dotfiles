@@ -32,8 +32,8 @@ setw -g mode-keys vi
 # Remove delay for escape sequences
 set -sg escape-time 0
 
-# Set scrollback history buffer to 10k lines
-set -g history-limit 10000
+# Set scrollback history buffer to 100k lines
+set -g history-limit 100000
 
 # Bind the prefix key to C-b
 set -g prefix C-b
@@ -50,7 +50,7 @@ bind c new-window -c "#{pane_current_path}"
 bind p previous-window
 bind n next-window
 
-# Use Ctrl-Shift-Arrow keys to switch tabs without prefix
+# Use Ctrl-Shift-Arrow keys (no prefix) to switch tabs
 bind -n C-S-Left  previous-window
 bind -n C-S-Right next-window
 
@@ -70,13 +70,13 @@ bind j select-pane -D
 bind k select-pane -U
 bind l select-pane -R
 
-# Use Alt-Vim keys to select panes without prefix
+# Use Alt-Vim keys (no prefix) to select panes
 bind -n M-h select-pane -L
 bind -n M-j select-pane -D
 bind -n M-k select-pane -U
 bind -n M-l select-pane -R
 
-# Use Alt-Arrow keys to select panes without prefix
+# Use Alt-Arrow keys (no prefix) to select panes
 bind -n M-Left  select-pane -L
 bind -n M-Down  select-pane -D
 bind -n M-Up    select-pane -U
@@ -144,3 +144,11 @@ set -g @tab             "#{R: ,#{E:@tab_pad_l}}#{E:@tab_bell}#I:#W#{E:@tab_zoom}
 set -g pane-border-style        "fg=brightblack"
 set -g pane-active-border-style "fg=green"
 set -g pane-border-indicators   colour
+
+# Save and restore sessions with prefix+C-s and prefix+C-r
+set -g @resurrect-processes '"~claude->claude --continue"'
+run-shell ~/.tmux/plugins/tmux-resurrect/resurrect.tmux
+
+# Autosave every 15 minutes and restore on start
+set -g @continuum-restore 'on'
+run-shell ~/.tmux/plugins/tmux-continuum/continuum.tmux
