@@ -2,109 +2,159 @@
 {{- if eq .chezmoi.os "darwin" -}}
 {{- $clip = "pbcopy" -}}
 {{- end -}}
-# Enable xterm support
-set -g default-terminal 'tmux-256color'
-set-option -ga terminal-overrides ',xterm-256color:Tc'
-set-window-option -g xterm-keys on
-
-# Enable osc52 clipboard support
-set -s set-clipboard on
-
-# Set word separators as only blanks
-setw -g word-separators " \n"
-
-# Enable mouse support
-set -g mouse on
-set -g base-index 1
-unbind -n MouseDown3Pane
-
+set -s default-terminal "tmux-256color"
 {{ with lookPath "zsh" -}}
-# Use zsh as the default shell.
-set-option -g default-shell {{ . }}
+set -g default-shell {{ . }}
 {{- end }}
 
-# Automatic renaming of tabs and terminal titles based on the current command
-set-window-option -g automatic-rename on
-set-option -g set-titles on
+# System clipboard via OSC 52 and the copy command
+set -s set-clipboard on
+set -s copy-command  '{{ $clip }}'
 
-# Enable Vim-style keybinding for the tmux status line and copy mode
+# Only blanks separate words
+set -g word-separators " \n"
+
+# Number tabs from 1
+set -g base-index 1
+
+# Terminal title follows the current command
+set -g set-titles on
+
+# Vim keys in the command prompt and copy mode
 set -g status-keys vi
-setw -g mode-keys vi
+set -g mode-keys   vi
 
-# Remove delay for escape sequences
-set -sg escape-time 0
+# No escape delay, focus events for apps, and 100k lines of history
+set -s escape-time   0
+set -s focus-events  on
+set -g history-limit 100000
 
-# Set scrollback history buffer to 10k lines
-set -g history-limit 10000
-
-# Highlight tabs where activity occurred
-setw -g monitor-activity on
-
-# Bind the prefix key to C-b
-set -g prefix C-b
-bind C-b send-prefix
+# Mouse on, without the right-click menu (Alt-right-click still opens it)
+set -g mouse on
+unbind -n MouseDown3Pane
 
 # Reload the config
 bind r source-file ~/.tmux.conf
 
 # Rename the current pane
-bind t command-prompt -p "(rename-pane)" -I "#T" "select-pane -T '%%'"
+bind t command-prompt -p "(rename-pane)" -I "#T" { select-pane -T "%%" }
 
-# Tabs
-bind c new-window -c "#{pane_current_path}"
-bind p previous-window
-bind n next-window
-
-# Use Ctrl-Shift-Arrow keys to switch tabs without prefix
-bind -n C-S-Left  previous-window
-bind -n C-S-Right next-window
-
-# Split tab horizontally and vertically
+# New tabs and splits open in the current directory
+bind c new-window      -c "#{pane_current_path}"
 bind s split-window -v -c "#{pane_current_path}"
 bind v split-window -h -c "#{pane_current_path}"
 
-# Use Vim-style keys to resize panes
+# Switch tabs with Ctrl-Shift-Arrow, without the prefix
+bind -n C-S-Left  previous-window
+bind -n C-S-Right next-window
+
+# Resize panes with Vim keys
 bind H resize-pane -L 20
 bind J resize-pane -D 20
 bind K resize-pane -U 20
 bind L resize-pane -R 20
 
-# Use Vim-style keys to select panes
+# Select panes with Vim keys, or with Alt-Vim and Alt-Arrow without the prefix
 bind h select-pane -L
 bind j select-pane -D
 bind k select-pane -U
 bind l select-pane -R
 
-# Use Alt-Vim keys to select panes without prefix
 bind -n M-h select-pane -L
 bind -n M-j select-pane -D
 bind -n M-k select-pane -U
 bind -n M-l select-pane -R
 
-# Use Alt-Arrow keys to select panes without prefix
 bind -n M-Left  select-pane -L
 bind -n M-Down  select-pane -D
 bind -n M-Up    select-pane -U
 bind -n M-Right select-pane -R
 
-# Use prefix+[ then v to enter visual mode and y to yank to system clipboard
-bind -Tcopy-mode-vi v send-keys -X begin-selection
-bind -Tcopy-mode-vi y send-keys -X copy-pipe-and-cancel '{{ $clip }}'
+# Copy mode (prefix+[): v selects, y copies; dragging copies by default
+bind -Tcopy-mode-vi v send -X begin-selection
+bind -Tcopy-mode-vi y send -X copy-pipe-and-cancel
 
-# Use the mouse to drag and select text
-bind -Tcopy-mode-vi MouseDragEnd1Pane send -X copy-pipe-and-cancel '{{ $clip }}'
+# Double-click copies a word, or passes through to apps that grab the mouse
+# (e.g. vim with mouse=a). Kept explicit, as the defaults have changed between
+# releases.
+bind -n DoubleClick1Pane {
+  select-pane -t =
+  if -F '#{||:#{pane_in_mode},#{mouse_any_flag}}' { send -M } {
+    copy-mode -H
+    send -X select-word
+    run -d0.2
+    send -X copy-pipe-and-cancel
+  }
+}
+bind -Tcopy-mode-vi DoubleClick1Pane {
+  select-pane
+  send -X select-word
+  run -d0.2
+  send -X copy-pipe-and-cancel
+}
 
-# Double-click to select a word and right-click to copy
-bind -n DoubleClick1Pane select-pane \; copy-mode -M \; send-keys -X select-word
-bind -Tcopy-mode-vi MouseUp3Pane send -X copy-pipe-and-cancel '{{ $clip }}'
+# Right-click copies the selection
+bind -Tcopy-mode-vi MouseUp3Pane send -X copy-pipe-and-cancel
 
-# Theme
-set -g pane-active-border-style     fg=green
-set -g status-style                 bg=default
-set -g status-justify               centre
-set -g status-position              bottom
-set -g status-left-length           0
-set -g status-right-length          0
-set -g status-left                  ''
-set -g status-right                 ''
-set -g window-status-current-format "#[bold,fg=green] #I:#W* "
+# Coloured underlines on xterm* terminals whose terminfo lacks them. A fixed
+# index stops reloads from appending duplicates.
+set -s terminal-features[10] "xterm*:usstyle"
+
+# Theme: tab bar on top with a green underline
+set -g status-position              top
+set -g status-style                 "bg=#121212,fg=#808080,underscore,us=themegreen"
+set -g status-left                  ""
+set -g status-right                 ""
+set -g window-status-separator      ""
+set -g window-status-format         "#{E:@tab}"
+set -g window-status-current-style  "bg=#2c2c2c,fg=white,bold"
+set -g window-status-current-format "#{E:@tab}"
+
+# Grey pane borders; the active one keeps tmux's default colours
+set -g pane-border-style      "fg=brightblack"
+set -g pane-border-indicators colour
+
+# Hide the tab bar when a session has a single tab
+set-hook -g window-linked   { set -F status "#{?#{==:#{session_windows},1},off,on}" }
+set-hook -g window-unlinked { set -F status "#{?#{==:#{session_windows},1},off,on}" }
+
+# Tabs that rang the bell turn bright white. tmux's bell flag does not say what
+# rang, so the alert-bell hook records shell bells, which also get a flag at the
+# end of the tab. Claude marks its own bells with @claude_ringing for half a
+# second (see ~/.claude/hooks/tmux-claude-status.sh).
+set -g bell-action              other
+set -g window-status-bell-style "fg=brightwhite"
+set-hook -g alert-bell             { if -F "#{!:#{@claude_ringing}}" { set -w @shell_bell 1 } }
+set-hook -g session-window-changed { set -wu @shell_bell }
+set-hook -g client-session-changed { set -wu @shell_bell }
+set -g @shell_rang "#{&&:#{window_bell_flag},#{@shell_bell}}"
+set -g @bell_mark  "#{?#{E:@shell_rang}, \u2691,}"
+
+# Claude's tabs lead with a marker for the state in @claude, which
+# ~/.claude/hooks/tmux-claude-status.sh sets: a yellow spinner while busy, red
+# when waiting, green when done.
+set -g @claude_busy    "#[fg=yellow]#{A:\u00b7,\u2722,\u2733,\u2736,\u273b,\u273d,\u273b,\u2736,\u2733,\u2722}"
+set -g @claude_waiting "#[fg=red]\u273b"
+set -g @claude_done    "#[fg=green]\u273b"
+
+# Equal-width tabs with centred labels. The remainder columns go one each to
+# the first tabs, so the bar fills the full width; this needs the contiguous
+# indexes that renumber-windows keeps.
+set -g renumber-windows on
+set -g @tab_claude  "#{?@claude,#{?#{==:#{@claude},busy},#{E:@claude_busy},#{?#{==:#{@claude},waiting},#{E:@claude_waiting},#{E:@claude_done}}}#[fg=default] ,}"
+set -g @tab_zoom    "#{?window_zoomed_flag, \u26f6,}"
+# The current tab turns yellow while the prefix is pressed
+set -g @tab_fg      "#{?#{&&:#{window_active},#{client_prefix}},#[fg=yellow],}"
+set -g @tab_label_w "#{e|+:#{e|+:#{n:window_index},#{w:window_name}},#{e|+:#{e|+:#{?@claude,3,1},#{?#{E:@shell_rang},2,0}},#{?window_zoomed_flag,2,0}}}"
+set -g @tab_w       "#{e|+:#{e|/:#{client_width},#{session_windows}},#{e|<:#{e|-:#{window_index},#{base-index}},#{e|m:#{client_width},#{session_windows}}}}"
+set -g @tab_pad_l   "#{e|/:#{e|-:#{E:@tab_w},#{E:@tab_label_w}},2}"
+set -g @tab_pad_r   "#{e|-:#{e|-:#{E:@tab_w},#{E:@tab_label_w}},#{E:@tab_pad_l}}"
+set -g @tab         "#{R: ,#{E:@tab_pad_l}}#{E:@tab_claude}#{E:@tab_fg}#I:#W#{E:@tab_zoom}#{E:@bell_mark}#{R: ,#{E:@tab_pad_r}}"
+
+# Save and restore sessions with prefix+C-s and prefix+C-r
+set -g @resurrect-processes '"~claude->claude --continue"'
+run-shell ~/.tmux/plugins/tmux-resurrect/resurrect.tmux
+
+# Autosave every 15 minutes and restore on start
+set -g @continuum-restore 'on'
+run-shell ~/.tmux/plugins/tmux-continuum/continuum.tmux

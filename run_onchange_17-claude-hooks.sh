@@ -5,9 +5,9 @@ set -eu
 settings="${HOME}/.claude/settings.json"
 hooks_dir="${HOME}/.claude/hooks"
 
-for hook in approve-compound-bash git-approve kubectl-guard log-permission-request; do
-  if [[ ! -x "${hooks_dir}/${hook}.py" ]]; then
-    echo "Error: ${hooks_dir}/${hook}.py is missing or not executable" >&2
+for hook in approve-compound-bash.py git-approve.py kubectl-guard.py log-permission-request.py tmux-claude-status.sh; do
+  if [[ ! -x "${hooks_dir}/${hook}" ]]; then
+    echo "Error: ${hooks_dir}/${hook} is missing or not executable" >&2
     exit 1
   fi
 done
@@ -26,24 +26,37 @@ hooks="$(
         }
       ],
       PermissionRequest: [
+        { hooks: [ { type: "command", command: "~/.claude/hooks/log-permission-request.py" } ] }
+      ],
+      UserPromptSubmit: [
+        { hooks: [ { type: "command", command: "~/.claude/hooks/tmux-claude-status.sh busy" } ] }
+      ],
+      PostToolUse: [
+        { hooks: [ { type: "command", command: "~/.claude/hooks/tmux-claude-status.sh busy" } ] }
+      ],
+      Notification: [
         {
-          matcher: "",
-          hooks: [
-            { type: "command", command: "~/.claude/hooks/log-permission-request.py" }
-          ]
+          matcher: "permission_prompt|elicitation_dialog",
+          hooks: [ { type: "command", command: "~/.claude/hooks/tmux-claude-status.sh waiting" } ]
         }
+      ],
+      Stop: [
+        { hooks: [ { type: "command", command: "~/.claude/hooks/tmux-claude-status.sh done" } ] }
+      ],
+      SessionEnd: [
+        { hooks: [ { type: "command", command: "~/.claude/hooks/tmux-claude-status.sh clear" } ] }
       ]
     }
   '
 )"
 
-[[ -f "$settings" ]] || printf '{}\n' >"$settings"
+[[ -f "${settings}" ]] || printf '{}\n' >"${settings}"
 
 tmp="$(mktemp "${settings}.XXXXXX")"
-trap 'rm -f "$tmp"' EXIT
+trap 'rm -f "${tmp}"' EXIT
 
-jq --argjson hooks "$hooks" '.hooks = $hooks' "$settings" >"$tmp"
-mv "$tmp" "$settings"
+jq --argjson hooks "${hooks}" '.hooks = $hooks' "${settings}" >"${tmp}"
+mv "${tmp}" "${settings}"
 trap - EXIT
 
-echo "Registered $(jq '[.hooks[][].hooks[]] | length' "$settings") hooks"
+echo "Registered $(jq '[.hooks[][].hooks[]] | length' "${settings}") hooks"

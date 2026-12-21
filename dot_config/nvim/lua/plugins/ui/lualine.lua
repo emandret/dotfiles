@@ -52,6 +52,11 @@ return {
         return last_search .. "(" .. searchcount.current .. "/" .. searchcount.total .. ")"
       end
 
+      -- Pending plugin updates found by the lazy.nvim checker
+      local function plugin_updates()
+        return require("lazy.status").updates() or ""
+      end
+
       require("lualine").setup({
         options = {
           theme = {
@@ -105,7 +110,7 @@ return {
           },
           lualine_c = {},
           lualine_x = {},
-          lualine_y = { search_result, "filetype" },
+          lualine_y = { search_result, plugin_updates, "filetype" },
           lualine_z = { "%l:%c", "%p%%/%L" },
         }),
         inactive_sections = {

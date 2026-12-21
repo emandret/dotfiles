@@ -2,7 +2,12 @@
 -- AUTOCMDS
 -- -----------------------------------------------------------------------------
 
-local autocmd = vim.api.nvim_create_autocmd
+local group = vim.api.nvim_create_augroup("UserConfig", { clear = true })
+
+local function autocmd(event, opts)
+  opts.group = group
+  vim.api.nvim_create_autocmd(event, opts)
+end
 
 -- Redraw on focus
 autocmd("FocusGained", {
@@ -11,9 +16,14 @@ autocmd("FocusGained", {
   end,
 })
 
--- Restore cursor position
+-- Restore cursor position, except in commit messages and rebase todo lists
 autocmd("BufReadPost", {
-  callback = function()
+  callback = function(args)
+    -- This runs before the built-in detection sets the filetype option
+    local filetype = vim.filetype.match({ buf = args.buf })
+    if filetype == "gitcommit" or filetype == "gitrebase" then
+      return
+    end
     local line = vim.fn.line
     if line([['"]]) > 1 and line([['"]]) <= line("$") then
       vim.cmd('normal! g`"')
@@ -23,13 +33,19 @@ autocmd("BufReadPost", {
 
 -- Trim trailing whitespaces on save
 autocmd("BufWritePre", {
-  pattern = "*",
-  command = [[%s/\s\+$//e]],
+  callback = function()
+    -- Keep diff context lines intact
+    if vim.bo.filetype == "diff" then
+      return
+    end
+    local view = vim.fn.winsaveview()
+    vim.cmd([[keeppatterns %s/\s\+$//e]])
+    vim.fn.winrestview(view)
+  end,
 })
 
 -- Highlight yanked text
 autocmd("TextYankPost", {
-  pattern = "*",
   callback = function()
     vim.hl.on_yank({ timeout = 150 })
   end,
@@ -46,54 +62,41 @@ autocmd("FileType", {
   end,
 })
 
+-- Open the fuzzy finder instead of netrw when editing a directory
+autocmd("BufEnter", {
+  callback = function()
+    -- Early return if current buffer is already hijacked
+    if vim.b[0].is_hijacked then
+      return
+    end
+
+    -- Early return if not a directory
+    local path = vim.fn.expand("%:p")
+    if vim.fn.isdirectory(path) == 0 then
+      return
+    end
+
+    vim.b[0].is_hijacked = true -- Mark current buffer as hijacked
+    vim.bo[0].bufhidden = "wipe" -- Wipe buffer on hide
+    vim.cmd.lcd(path) -- Change window-local cwd
+
+    -- Run on next event loop tick
+    vim.schedule(function()
+      require("telescope.builtin").find_files()
+    end)
+  end,
+})
+
 -- -----------------------------------------------------------------------------
 -- LSP CLIENT CONFIG
 -- -----------------------------------------------------------------------------
 
-vim.api.nvim_create_autocmd("LspAttach", {
+-- Show inlay hints when the server provides them
+autocmd("LspAttach", {
   callback = function(args)
     local client = vim.lsp.get_client_by_id(args.data.client_id)
     if client and client.server_capabilities.inlayHintProvider then
-      vim.lsp.inlay_hint.enable(true, { bufnr = 0 })
+      vim.lsp.inlay_hint.enable(true, { bufnr = args.buf })
     end
-  end,
-})
-
--- -----------------------------------------------------------------------------
--- FORMATTERS
--- -----------------------------------------------------------------------------
-
-autocmd("FileType", {
-  pattern = "markdown",
-  callback = function()
-    vim.bo.equalprg = "prettier --parser markdown"
-  end,
-})
-
-autocmd("FileType", {
-  pattern = "cpp",
-  callback = function()
-    vim.bo.equalprg = "clang-format -style=Microsoft"
-  end,
-})
-
-autocmd("FileType", {
-  pattern = "python",
-  callback = function()
-    vim.bo.equalprg = "black --quiet -"
-  end,
-})
-
-autocmd("FileType", {
-  pattern = "terraform",
-  callback = function()
-    vim.bo.equalprg = "terraform fmt -"
-  end,
-})
-
-autocmd("FileType", {
-  pattern = "yaml",
-  callback = function()
-    vim.bo.equalprg = "yamlfmt -"
   end,
 })

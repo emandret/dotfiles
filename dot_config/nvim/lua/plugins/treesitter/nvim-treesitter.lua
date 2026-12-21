@@ -4,8 +4,6 @@ return {
     branch = "main",
     lazy = false,
     build = ":TSUpdate",
-    cmd = { "TSInstall", "TSUpdate", "TSUpdateSync", "TSUninstall", "TSLog" },
-    opts_extend = { "ensure_installed" },
     opts = {
       ensure_installed = {
         "asm",
@@ -53,9 +51,9 @@ return {
         "gotmpl",
         "gowork",
         "gpg",
-        "groovy",
         "haskell",
         "hcl",
+        "helm",
         "hlsl",
         "html",
         "http",
@@ -140,9 +138,6 @@ return {
     config = function(_, opts)
       require("nvim-treesitter").install(opts.ensure_installed)
 
-      -- Parse Helm as Go template
-      vim.treesitter.language.register("gotmpl", "helm")
-
       -- Enable highlight + indent per-buffer on FileType
       vim.api.nvim_create_autocmd("FileType", {
         callback = function(args)
@@ -152,7 +147,10 @@ return {
           if not pcall(vim.treesitter.start, buf, lang) then
             return
           end
-          vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          -- Keep the runtime indent script of a language without an indent query
+          if vim.treesitter.query.get(lang, "indents") then
+            vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
         end,
       })
     end,
