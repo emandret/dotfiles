@@ -5,6 +5,7 @@ set -euxo pipefail
 packages=(
   argocd
   asmfmt
+  awscli
   bash
   bibtex-tidy
   black

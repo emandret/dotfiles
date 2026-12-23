@@ -96,9 +96,9 @@ bind -Tcopy-mode-vi DoubleClick1Pane {
 # Right-click copies the selection
 bind -Tcopy-mode-vi MouseUp3Pane send -X copy-pipe-and-cancel
 
-# Coloured underlines on xterm* terminals whose terminfo lacks them. A fixed
-# index stops reloads from appending duplicates.
-set -s terminal-features[10] "xterm*:usstyle"
+# Coloured underlines and OSC 8 hyperlinks on xterm* terminals whose terminfo
+# lacks them. A fixed index stops reloads from appending duplicates.
+set -s terminal-features[10] "xterm*:usstyle:hyperlinks"
 
 # Theme: tab bar on top with a green underline
 set -g status-position              top
