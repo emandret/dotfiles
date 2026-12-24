@@ -140,17 +140,25 @@ set -g @claude_done    "#[fg=green]\u273b"
 
 # Equal-width tabs with centred labels. The remainder columns go one each to
 # the first tabs, so the bar fills the full width; this needs the contiguous
-# indexes that renumber-windows keeps.
+# indexes that renumber-windows keeps. Names too long for their tab are cut
+# with an ellipsis, leaving at least one column of padding on each side.
 set -g renumber-windows on
 set -g @tab_claude  "#{?@claude,#{?#{==:#{@claude},busy},#{E:@claude_busy},#{?#{==:#{@claude},waiting},#{E:@claude_waiting},#{E:@claude_done}}}#[fg=default] ,}"
 set -g @tab_zoom    "#{?window_zoomed_flag, \u26f6,}"
 # The current tab turns yellow while the prefix is pressed
 set -g @tab_fg      "#{?#{&&:#{window_active},#{client_prefix}},#[fg=yellow],}"
-set -g @tab_label_w "#{e|+:#{e|+:#{n:window_index},#{w:window_name}},#{e|+:#{e|+:#{?@claude,3,1},#{?#{E:@shell_rang},2,0}},#{?window_zoomed_flag,2,0}}}"
 set -g @tab_w       "#{e|+:#{e|/:#{client_width},#{session_windows}},#{e|<:#{e|-:#{window_index},#{base-index}},#{e|m:#{client_width},#{session_windows}}}}"
+# Everything but the name: index, colon and markers
+set -g @tab_fixed_w "#{e|+:#{e|+:#{n:window_index},#{?@claude,3,1}},#{e|+:#{?#{E:@shell_rang},2,0},#{?window_zoomed_flag,2,0}}}"
+set -g @tab_name_w  "#{e|-:#{e|-:#{E:@tab_w},#{E:@tab_fixed_w}},2}"
+set -g @tab_cut     "#{e|>:#{w:window_name},#{E:@tab_name_w}}"
+# The ellipsis comes on top of the kept width, and =0 would mean no limit, so
+# a tab with room for one column shows only the ellipsis
+set -g @tab_name    "#{?#{E:@tab_cut},#{?#{e|>:#{E:@tab_name_w},1},#{=/#{e|-:#{E:@tab_name_w},1}/\u2026:window_name},\u2026},#{window_name}}"
+set -g @tab_label_w "#{e|+:#{E:@tab_fixed_w},#{?#{E:@tab_cut},#{?#{e|>:#{E:@tab_name_w},1},#{E:@tab_name_w},1},#{w:window_name}}}"
 set -g @tab_pad_l   "#{e|/:#{e|-:#{E:@tab_w},#{E:@tab_label_w}},2}"
 set -g @tab_pad_r   "#{e|-:#{e|-:#{E:@tab_w},#{E:@tab_label_w}},#{E:@tab_pad_l}}"
-set -g @tab         "#{R: ,#{E:@tab_pad_l}}#{E:@tab_claude}#{E:@tab_fg}#I:#W#{E:@tab_zoom}#{E:@bell_mark}#{R: ,#{E:@tab_pad_r}}"
+set -g @tab         "#{R: ,#{E:@tab_pad_l}}#{E:@tab_claude}#{E:@tab_fg}#I:#{E:@tab_name}#{E:@tab_zoom}#{E:@bell_mark}#{R: ,#{E:@tab_pad_r}}"
 
 # Save and restore sessions with prefix+C-s and prefix+C-r
 set -g @resurrect-processes '"~claude->claude --continue"'
