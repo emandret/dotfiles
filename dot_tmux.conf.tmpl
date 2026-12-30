@@ -161,7 +161,10 @@ set -g @tab_pad_r   "#{e|-:#{e|-:#{E:@tab_w},#{E:@tab_label_w}},#{E:@tab_pad_l}}
 set -g @tab         "#{R: ,#{E:@tab_pad_l}}#{E:@tab_claude}#{E:@tab_fg}#I:#{E:@tab_name}#{E:@tab_zoom}#{E:@bell_mark}#{R: ,#{E:@tab_pad_r}}"
 
 # Save and restore sessions with prefix+C-s and prefix+C-r
-set -g @resurrect-processes '"~claude->claude --continue"'
+# Resume each pane's own Claude session: the hook saves it as "claude --resume
+# <id>", and "*" passes the saved arguments on.
+set -g @resurrect-processes '"~claude->claude *"'
+set -g @resurrect-hook-post-save-layout '~/.claude/hooks/tmux-claude-session.sh save'
 run-shell ~/.tmux/plugins/tmux-resurrect/resurrect.tmux
 
 # Autosave every 15 minutes and restore on start
